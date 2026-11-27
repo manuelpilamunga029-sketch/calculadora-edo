@@ -31,8 +31,11 @@ def vista_previa(texto: str) -> str:
     try:
         normal = comun._normalizar(texto)
         izq, der = normal.split("=")
-        cambios = {comun._P: sp.Symbol("y'"), comun._DX: sp.Symbol("dx"),
-                   comun._DY: sp.Symbol("dy")}
+        # Nombres que se ordenan al final, para que se lea "y dx" y "(1 + x²) y'"
+        # como se escribe en clase; al imprimir se muestran como y', dx y dy.
+        derivada, dx, dy = sp.symbols("zzz_p zzz_dx zzz_dy")
+        cambios = {comun._P: derivada, comun._DX: dx, comun._DY: dy}
+        nombres = {derivada: "y'", dx: r"\,dx", dy: r"\,dy"}
         comun._parsear_lado(izq), comun._parsear_lado(der)   # valida la sintaxis
         locales = {**comun._LOCALES, "_p": comun._P, "_dx": comun._DX, "_dy": comun._DY}
 
@@ -40,7 +43,8 @@ def vista_previa(texto: str) -> str:
             # evaluate=False conserva el orden en que el usuario escribió los términos
             expr = comun.parse_expr(lado.strip(), local_dict=locales,
                                     transformations=comun._TRANSFORMACIONES, evaluate=False)
-            return sp.latex(expr.subs(cambios, simultaneous=True), order="none")
+            return sp.latex(expr.subs(cambios, simultaneous=True), order="none",
+                            symbol_names=nombres)
 
         return json.dumps({"latex": f"{sin_reordenar(izq)} = {sin_reordenar(der)}"})
     except Exception as exc:
