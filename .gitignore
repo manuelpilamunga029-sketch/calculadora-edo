@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.pyc
+
+# App: dependencias y archivos generados
+app/node_modules/
+app/dist/
+app/public/pyodide/
+app/public/py/
+app/android/

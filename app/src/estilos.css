@@ -1,0 +1,40 @@
+:root { --azul: #2b4c9b; --azul-claro: #e3e9f7; --fondo: #f4f6fb; --texto: #1d2433; --gris: #5a6478; --borde: #d6dceb; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); }
+button { font: inherit; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+.app { max-width: 720px; margin: 0 auto; padding-bottom: 40px; }
+header { background: var(--azul); color: #fff; padding: calc(18px + env(safe-area-inset-top)) 20px 18px; }
+header h1 { margin: 0; font-size: 1.3rem; }
+header p { margin: 4px 0 0; opacity: .85; font-size: .9rem; }
+.cargando { display: flex; align-items: center; gap: 10px; margin: 12px 16px 0; padding: 10px 14px; border-radius: 10px; background: #fff6e5; color: #7a4a12; font-size: .9rem; }
+.giro { width: 16px; height: 16px; border: 2px solid #e8b76b; border-top-color: transparent; border-radius: 50%; animation: giro .8s linear infinite; }
+@keyframes giro { to { transform: rotate(360deg); } }
+.tarjeta { background: #fff; border-radius: 14px; padding: 16px; margin: 12px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.etiqueta { display: block; font-size: .8rem; font-weight: 600; color: var(--gris); text-transform: uppercase; letter-spacing: .04em; margin: 4px 0 8px; }
+#ecuacion { width: 100%; font: 1.1rem ui-monospace, Consolas, monospace; padding: 12px; border: 1.5px solid var(--borde); border-radius: 10px; outline: none; }
+#ecuacion:focus { border-color: var(--azul); }
+.vista { min-height: 52px; display: flex; align-items: center; justify-content: center; overflow-x: auto; padding: 6px 0; }
+.pista { color: #9aa3b5; font-size: .85rem; }
+.teclado { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 14px; }
+.teclado button { padding: 10px 0; border: 1px solid var(--borde); background: #f8f9fd; border-radius: 8px; font-size: .95rem; }
+.teclado button:active { background: var(--azul-claro); }
+.teclado .borrar { grid-column: span 6; color: #a33; }
+.metodos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.metodos button, .otros button { border: 1px solid var(--borde); background: #fff; border-radius: 20px; padding: 6px 14px; }
+.metodos button.activo { background: var(--azul); color: #fff; border-color: var(--azul); }
+.casilla { display: flex; align-items: center; gap: 8px; font-size: .95rem; margin: 4px 0 8px; }
+.condicion { display: flex; align-items: center; gap: 6px; font: 1.05rem ui-monospace, Consolas, monospace; margin-bottom: 12px; }
+.condicion input { width: 64px; padding: 8px; border: 1.5px solid var(--borde); border-radius: 8px; font: inherit; text-align: center; }
+.resolver { width: 100%; padding: 14px; border: none; border-radius: 12px; background: var(--azul); color: #fff; font-size: 1.05rem; font-weight: 600; margin-top: 6px; }
+.ejemplos { margin: 12px 16px; }
+.ejemplos button { display: block; width: 100%; text-align: left; font-family: ui-monospace, Consolas, monospace; padding: 10px 14px; margin-bottom: 6px; border: 1px solid var(--borde); border-radius: 10px; background: #fff; }
+.insignia { display: inline-block; margin: 16px 16px 0; padding: 4px 12px; border-radius: 14px; background: var(--azul-claro); color: var(--azul); font-size: .85rem; font-weight: 600; }
+.paso h3, .solucion h3, .otros h3 { margin: 0 0 6px; font-size: 1rem; display: flex; align-items: center; }
+.numero { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--azul-claro); color: var(--azul); display: inline-flex; align-items: center; justify-content: center; font-size: .85rem; margin-right: 10px; }
+.paso p { margin: 0 0 6px; color: #3f485b; line-height: 1.5; font-size: .95rem; }
+.formula { display: block; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.solucion { border-left: 5px solid #2e9e5b; }
+.aviso { border-left: 5px solid #d9822b; color: #7a4a12; line-height: 1.5; }
+.otros button { margin: 4px 6px 0 0; }
+.nueva { display: block; margin: 16px auto 0; padding: 10px 22px; border: 1.5px solid var(--azul); color: var(--azul); background: #fff; border-radius: 12px; font-weight: 600; }
