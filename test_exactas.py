@@ -14,6 +14,9 @@ CASOS = [
     ("(x y - 1) dx + (x^2 - x y) dy = 0", None, True),        # μ(x) = 1/x
     ("y dx + (2x - y e^y) dy = 0", None, True),               # μ(y) = y
     ("(2y^2 + 3x) dx + 2x y dy = 0", None, True),             # μ(x) = x
+    # dx y dy pegados, sin espacios:
+    ("ydx + xdy = 0", (1, 2), True),
+    ("(2xy+3)dx+(x^2-1)dy=0", None, True),
     # Sin factor integrante simple:
     ("(x^2 + y^2) dx + (x^3 y) dy = 0", None, False),
 ]

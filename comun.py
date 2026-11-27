@@ -60,6 +60,7 @@ class Resultado:
     soluciones_constantes: list[str] = field(default_factory=list)
     verificada: bool | None = None
     otros_metodos: list[str] = field(default_factory=list)
+    aviso_condicion: str = ""           # la condición inicial no se pudo cumplir
     error: str = ""
 
     def a_dict(self) -> dict:
@@ -91,8 +92,9 @@ def _normalizar(texto: str) -> str:
     if texto.count("=") != 1:
         raise ErrorDeEntrada("Escribe la ecuación con un solo signo «=».")
     normal = texto.replace("dy/dx", " _p ").replace("y'", " _p ")
-    normal = re.sub(r"\bdx\b", " _dx ", normal)
-    normal = re.sub(r"\bdy\b", " _dy ", normal)
+    # dx y dy también pegados a lo anterior: "ydx + xdy", "2x y dx", "(x+y)dy".
+    # No se toca un dx/dy seguido de letras, números o paréntesis (sería otra cosa).
+    normal = re.sub(r"(?<!_)d([xy])(?![A-Za-z0-9_(])", r" _d\1 ", normal)
     return re.sub(r"\s+", " ", normal)
 
 
@@ -295,10 +297,17 @@ def aplicar_condicion(res: Resultado, explicitas: list, constante: sp.Symbol,
             ))
             res.solucion_particular = part_tex
             return particular
-    res.pasos.append(Paso(
-        "Aplicar la condición inicial",
-        "No existe un valor de la constante que cumpla la condición dada.",
-    ))
+    indefinida = any(sp.simplify(cand.subs(x, x0)).has(sp.zoo, sp.nan, sp.oo, -sp.oo)
+                     or cand.subs(x, x0).is_finite is False for cand in explicitas)
+    explicacion = ("Ningún valor de la constante hace que la solución pase por el punto "
+                   f"({x0}, {y0}), así que este problema de valor inicial no tiene solución "
+                   "en esta familia de curvas.")
+    if indefinida:
+        explicacion += (f" La razón es que la solución general no está definida en x = {x0} "
+                        "(aparece una división entre cero). Prueba con otro valor de x₀.")
+    res.pasos.append(Paso("Aplicar la condición inicial", explicacion))
+    res.solucion_particular = ""
+    res.aviso_condicion = explicacion
     return None
 
 

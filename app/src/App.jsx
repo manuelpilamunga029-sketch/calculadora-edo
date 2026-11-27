@@ -204,6 +204,9 @@ export default function App() {
               )}
             </div>
           )}
+          {resultado.aviso_condicion && (
+            <div className="tarjeta aviso">{resultado.aviso_condicion}</div>
+          )}
           {resultado.solucion_particular && (
             <div className="tarjeta solucion">
               <h3>Solución con y({resultado.condicion?.[0]}) = {resultado.condicion?.[1]}</h3>
