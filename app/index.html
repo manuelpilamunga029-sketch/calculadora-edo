@@ -5,10 +5,77 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#2b4c9b" />
     <link rel="icon" href="./icono.svg" type="image/svg+xml" />
-    <title>EDO Paso a Paso</title>
+
+    <!-- Lo que muestra Google en los resultados -->
+    <title>Calculadora de ecuaciones diferenciales paso a paso gratis | EDO Paso a Paso</title>
+    <meta name="description" content="Resuelve ecuaciones diferenciales de primer orden paso a paso y gratis: variables separables, lineales con factor integrante, exactas, Bernoulli y homogéneas. Cada paso explicado en español y la solución verificada." />
+    <link rel="canonical" href="https://edo-paso-a-paso.pages.dev/" />
+
+    <!-- Vista previa al compartir el enlace (WhatsApp, Facebook, X...) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content="EDO Paso a Paso" />
+    <meta property="og:title" content="EDO Paso a Paso: ecuaciones diferenciales explicadas paso a paso" />
+    <meta property="og:description" content="Escribe tu ecuación y mira cada paso explicado: separables, lineales, exactas, Bernoulli y homogéneas. Gratis y en español." />
+    <meta property="og:url" content="https://edo-paso-a-paso.pages.dev/" />
+    <meta property="og:image" content="https://edo-paso-a-paso.pages.dev/vista-previa.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Datos estructurados: le dicen a Google que es una aplicación educativa gratuita -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "EDO Paso a Paso",
+        "url": "https://edo-paso-a-paso.pages.dev/",
+        "description": "Calculadora de ecuaciones diferenciales de primer orden que muestra y explica cada paso de la solución.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web, Android",
+        "inLanguage": "es",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
   </head>
   <body>
     <div id="raiz"></div>
+
+    <!-- Texto fijo para buscadores y para quien quiera saber qué hace la app -->
+    <section class="info" aria-label="Información sobre la calculadora">
+      <h2>Calculadora de ecuaciones diferenciales paso a paso</h2>
+      <p>
+        EDO Paso a Paso resuelve ecuaciones diferenciales ordinarias de primer orden y
+        explica cada paso en español: qué se hace y, sobre todo, <strong>por qué</strong>.
+        Cada solución se comprueba automáticamente sustituyéndola en la ecuación original.
+      </p>
+
+      <h3>Métodos que resuelve</h3>
+      <ul>
+        <li><strong>Variables separables:</strong> ecuaciones de la forma dy/dx = g(x)·h(y).</li>
+        <li><strong>Lineales de primer orden:</strong> y' + P(x)·y = Q(x), con factor integrante.</li>
+        <li><strong>Exactas:</strong> M dx + N dy = 0, incluido el factor integrante μ(x) o μ(y).</li>
+        <li><strong>Bernoulli:</strong> y' + P(x)·y = Q(x)·yⁿ, con el cambio v = y^(1−n).</li>
+        <li><strong>Homogéneas:</strong> y' = f(y/x), con el cambio y = v·x.</li>
+      </ul>
+
+      <h3>Cómo usarla</h3>
+      <ol>
+        <li>Escribe la ecuación, por ejemplo <code>y' + 2x y = x</code> o <code>(2xy + 3) dx + (x^2 - 1) dy = 0</code>.</li>
+        <li>Elige un método o deja que la app lo detecte.</li>
+        <li>Si tienes un problema de valor inicial, marca «Condición inicial» y escribe y(x₀) = y₀.</li>
+        <li>Pulsa «Resolver paso a paso». Si te queda una duda, pregúntale a la IA sobre ese ejercicio.</li>
+      </ol>
+
+      <h3>Preguntas frecuentes</h3>
+      <p><strong>¿Es gratis?</strong> Sí, resolver ecuaciones y ver los pasos es gratis.</p>
+      <p><strong>¿Las soluciones son confiables?</strong> El cálculo lo hace un sistema de álgebra
+        computacional (SymPy) y cada solución se verifica en la ecuación original antes de mostrarla.</p>
+      <p><strong>¿Sirve para estudiar?</strong> Está pensada para eso: cada paso indica el razonamiento,
+        no solo el resultado, para que puedas resolver ejercicios parecidos por tu cuenta.</p>
+    </section>
+
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -60,3 +60,12 @@ header p { margin: 4px 0 0; opacity: .85; font-size: .9rem; }
 .entrada-chat input { flex: 1; min-width: 0; padding: 10px 12px; border: 1.5px solid var(--borde); border-radius: 10px; font: inherit; }
 .entrada-chat input:focus { outline: none; border-color: var(--azul); }
 .entrada-chat button { border: none; background: var(--azul); color: #fff; border-radius: 10px; padding: 0 16px; font-weight: 600; }
+
+/* Sección informativa (texto para buscadores, visible al final de la página) */
+.info { max-width: 720px; margin: 8px auto 40px; padding: 0 20px; color: #3f485b; line-height: 1.6; font-size: .95rem; }
+.info h2 { font-size: 1.15rem; color: var(--texto); margin: 28px 0 8px; }
+.info h3 { font-size: 1rem; color: var(--texto); margin: 20px 0 6px; }
+.info ul, .info ol { padding-left: 22px; margin: 6px 0; }
+.info li { margin: 4px 0; }
+.info code { background: #e9edf6; padding: 1px 6px; border-radius: 5px; font-size: .88em; }
+.info p { margin: 6px 0; }
