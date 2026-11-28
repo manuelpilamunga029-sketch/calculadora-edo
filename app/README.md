@@ -45,6 +45,12 @@ La primera carga tarda unos segundos mientras se prepara Python.
 dirección `Network` que muestra `npm run dev` (algo como `http://192.168.1.20:5173`).
 Si no carga, permite Node.js en el firewall de Windows cuando lo pregunte.
 
+## Publicar la versión web
+
+Doble clic en **`publicar_web.bat`**: compila la app y la sube a Cloudflare Pages.
+Queda en **https://edo-paso-a-paso.pages.dev** y funciona aunque tu computadora esté apagada.
+Repítelo cada vez que quieras publicar cambios.
+
 ## Generar la app de Android
 
 Requiere **Android Studio**: https://developer.android.com/studio
