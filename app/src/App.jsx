@@ -3,6 +3,7 @@ import katex from "katex";
 import "katex/dist/katex.min.css";
 import { useMotor } from "./motor.js";
 import ChatIA from "./ChatIA.jsx";
+import FotoEcuacion from "./FotoEcuacion.jsx";
 import { URL_DONACION } from "./config.js";
 
 // En la app de Android (Capacitor) no se muestra el botón de apoyo.
@@ -143,6 +144,15 @@ export default function App() {
           placeholder="y' = x*y" onChange={(e) => setEcuacion(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && resolver()}
         />
+        <FotoEcuacion deshabilitado={calculando} alLeer={(ec, condicion) => {
+          // La foto solo rellena los campos: el usuario revisa y luego pulsa "Resolver".
+          setEcuacion(ec);
+          setResultado(null);
+          setMetodo("");
+          setConCondicion(!!condicion);
+          setX0(condicion?.[0] ?? "");
+          setY0(condicion?.[1] ?? "");
+        }} />
         <div className="vista">
           {vista.latex ? <Formula latex={vista.latex} /> :
             <span className="pista">{ecuacion && vista.error ? "Revisa la ecuación" : "Se mostrará aquí cómo la entendí"}</span>}

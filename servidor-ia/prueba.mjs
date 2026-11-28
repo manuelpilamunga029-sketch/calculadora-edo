@@ -1,6 +1,6 @@
 // Pruebas del servidor sin internet: se simula la respuesta de Gemini.
 // Ejecutar con:  node prueba.mjs
-import servidor, { armarContenido } from "./src/index.js";
+import servidor, { armarContenido, interpretarLectura } from "./src/index.js";
 
 let ultimaLlamada = null;
 let respuestaGemini = { status: 200, cuerpo: { candidates: [{ content: { parts: [{ text: "Porque $h(y)$ no depende de $x$." }] } }] } };
@@ -61,7 +61,7 @@ permitir = true;
 
 respuestaGemini = { status: 429, cuerpo: {} };
 r = await pedir(ejercicio);
-revisar("Gemini saturado -> 503 con mensaje claro", r.estado === 503 && r.datos.error.includes("muchas preguntas"));
+revisar("Gemini saturado -> 503 con mensaje claro", r.estado === 503 && r.datos.error.includes("muchas solicitudes"));
 
 respuestaGemini = { status: 200, cuerpo: { candidates: [{ finishReason: "SAFETY" }] } };
 r = await pedir(ejercicio);
@@ -73,6 +73,31 @@ revisar("sin clave -> 500", r2.status === 500);
 
 const largo = armarContenido({ ...ejercicio, historial: Array.from({ length: 30 }, (_, i) => ({ rol: i % 2 ? "ia" : "usuario", texto: "m" + i })) });
 revisar("historial recortado a 10 mensajes", largo.length === 2 + 10 + 1);
+
+
+// --- Leer foto ------------------------------------------------------------
+const foto = { tipo: "image/jpeg", imagen: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk" };
+respuestaGemini = { status: 200, cuerpo: { candidates: [{ content: { parts: [{ text:
+  '{"encontrada": true, "ecuacion": "y\' + 2x y = x", "condicion": ["0", "1"], "nota": ""}' }] } }] } };
+r = await pedir(foto, "POST", "/leer-foto");
+revisar("foto: lee ecuación y condición", r.estado === 200 && r.datos.ecuacion === "y' + 2x y = x" && r.datos.condicion[1] === "1");
+revisar("foto: envía la imagen como inlineData", ultimaLlamada.cuerpo.contents[0].parts[0].inlineData.mimeType === "image/jpeg");
+revisar("foto: pide respuesta en JSON", ultimaLlamada.cuerpo.generationConfig.responseMimeType === "application/json");
+
+respuestaGemini = { status: 200, cuerpo: { candidates: [{ content: { parts: [{ text:
+  '{"encontrada": false, "ecuacion": "", "condicion": null, "nota": "Es una foto de un gato."}' }] } }] } };
+r = await pedir(foto, "POST", "/leer-foto");
+revisar("foto sin ecuación -> encontrada false con nota", r.estado === 200 && r.datos.encontrada === false && r.datos.nota.includes("gato"));
+
+r = await pedir({ tipo: "application/pdf", imagen: "abc" }, "POST", "/leer-foto");
+revisar("foto: tipo no permitido -> 400", r.estado === 400);
+
+r = await pedir({ tipo: "image/png", imagen: "A".repeat(2_600_000) }, "POST", "/leer-foto");
+revisar("foto demasiado grande -> 413", r.estado === 413);
+
+revisar("lectura: tolera ```json ...```", interpretarLectura('```json\n{"encontrada":true,"ecuacion":"y\' = x*y","condicion":null,"nota":""}\n```').ecuacion === "y' = x*y");
+revisar("lectura: JSON roto -> no encontrada", interpretarLectura("hola").encontrada === false);
+revisar("lectura: ecuación sin '=' se descarta", interpretarLectura('{"encontrada":true,"ecuacion":"y\' + y","condicion":null}').encontrada === false);
 
 let fallos = 0;
 for (const [nombre, ok] of resultados) { console.log(`[${ok ? "OK " : "FALLO"}] ${nombre}`); fallos += !ok; }

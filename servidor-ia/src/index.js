@@ -78,20 +78,17 @@ export function armarContenido(cuerpo) {
   return contenido;
 }
 
-async function preguntarAGemini(cuerpo, env) {
+// Llamada genérica a Gemini. Devuelve { texto } o { error, estado }.
+async function llamarGemini(peticion, env) {
   const modelo = env.MODELO || "gemini-3.5-flash-lite";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`;
   const r = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: INSTRUCCIONES }] },
-      contents: armarContenido(cuerpo),
-      generationConfig: { temperature: 0.4, maxOutputTokens: 1024 },
-    }),
+    body: JSON.stringify(peticion),
   });
   if (r.status === 429) {
-    return { error: "La IA está recibiendo muchas preguntas. Intenta de nuevo en un minuto.", estado: 503 };
+    return { error: "La IA está recibiendo muchas solicitudes. Intenta de nuevo en un minuto.", estado: 503 };
   }
   if (!r.ok) {
     console.log("Gemini respondió", r.status, (await r.text()).slice(0, 500));
@@ -99,12 +96,79 @@ async function preguntarAGemini(cuerpo, env) {
   }
   const datos = await r.json();
   const partes = datos?.candidates?.[0]?.content?.parts ?? [];
-  const respuesta = partes.map((p) => p.text ?? "").join("").trim();
-  if (!respuesta) {
+  return { texto: partes.map((p) => p.text ?? "").join("").trim() };
+}
+
+async function preguntarAGemini(cuerpo, env) {
+  const r = await llamarGemini({
+    systemInstruction: { parts: [{ text: INSTRUCCIONES }] },
+    contents: armarContenido(cuerpo),
+    generationConfig: { temperature: 0.4, maxOutputTokens: 1024 },
+  }, env);
+  if (r.error) return r;
+  if (!r.texto) {
     return { error: "La IA no dio una respuesta para esa pregunta. Prueba a reformularla.", estado: 502 };
   }
-  return { respuesta };
+  return { respuesta: r.texto };
 }
+
+// ---------------------------------------------------------------------------
+// Leer una ecuación desde una foto
+// ---------------------------------------------------------------------------
+
+const MAX_IMAGEN = 2_500_000;      // caracteres de la imagen en base64 (~1,8 MB)
+const TIPOS_IMAGEN = ["image/jpeg", "image/png", "image/webp"];
+
+export const INSTRUCCIONES_FOTO = `Eres el lector de fotos de la app "EDO Paso a Paso".
+Mira la imagen (puede ser letra a mano, un libro, una pizarra o una captura) y busca una
+ecuación diferencial ordinaria de primer orden.
+
+Transcríbela al formato de texto que entiende la app:
+- Derivada: y' (o dy/dx). Forma con diferenciales: M dx + N dy = 0, tal como esté escrita.
+- Potencias con ^ : x^2, y^(1/2). Multiplicación con * o con espacio: 2*x*y o 2x y.
+- Funciones: sin, cos, tan, ln, exp(...) o e^(...), sqrt(...).
+- Usa solo las variables x e y. Si la imagen usa otra variable independiente (por ejemplo t),
+  cámbiala por x y dilo en "nota".
+- Si hay una condición inicial y(a) = b, ponla en "condicion" como ["a", "b"].
+- Si hay varias ecuaciones, toma la primera y dilo en "nota".
+
+Responde SOLO con este JSON, sin texto adicional:
+{"encontrada": true o false, "ecuacion": "texto de la ecuación", "condicion": null o ["a", "b"], "nota": "comentario breve o cadena vacía"}`;
+
+// Revisa y limpia lo que devolvió el modelo (nunca se confía en su formato).
+export function interpretarLectura(textoModelo) {
+  let datos;
+  try {
+    const limpio = textoModelo.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    datos = JSON.parse(limpio);
+  } catch {
+    return { encontrada: false, nota: "No pude interpretar la respuesta de la IA." };
+  }
+  const ecuacion = texto(datos?.ecuacion, 300).trim();
+  if (!datos?.encontrada || !ecuacion || !ecuacion.includes("=")) {
+    return { encontrada: false, nota: texto(datos?.nota, 300) || "No encontré una ecuación diferencial en la foto." };
+  }
+  let condicion = null;
+  if (Array.isArray(datos.condicion) && datos.condicion.length === 2) {
+    condicion = datos.condicion.map((v) => texto(String(v), 20).trim());
+    if (!condicion[0] || !condicion[1]) condicion = null;
+  }
+  return { encontrada: true, ecuacion, condicion, nota: texto(datos?.nota, 300) };
+}
+
+async function leerFoto(cuerpo, env) {
+  const r = await llamarGemini({
+    contents: [{ role: "user", parts: [
+      { inlineData: { mimeType: cuerpo.tipo, data: cuerpo.imagen } },
+      { text: INSTRUCCIONES_FOTO },
+    ] }],
+    generationConfig: { temperature: 0, maxOutputTokens: 400, responseMimeType: "application/json" },
+  }, env);
+  if (r.error) return r;
+  return { lectura: interpretarLectura(r.texto || "") };
+}
+
+// ---------------------------------------------------------------------------
 
 export default {
   async fetch(request, env) {
@@ -114,7 +178,8 @@ export default {
     if (request.method === "GET" && pathname === "/") {
       return responder({ servicio: "EDO Paso a Paso - IA", ok: true, configurado: !!env.GEMINI_API_KEY });
     }
-    if (request.method !== "POST" || pathname !== "/preguntar") {
+    const rutas = ["/preguntar", "/leer-foto"];
+    if (request.method !== "POST" || !rutas.includes(pathname)) {
       return responder({ error: "Ruta no encontrada." }, 404);
     }
     if (!env.GEMINI_API_KEY) {
@@ -126,25 +191,35 @@ export default {
       const ip = request.headers.get("CF-Connecting-IP") || "desconocida";
       const { success } = await env.LIMITADOR.limit({ key: ip });
       if (!success) {
-        return responder({ error: "Hiciste muchas preguntas seguidas. Espera un minuto e intenta otra vez." }, 429);
+        return responder({ error: "Hiciste muchas solicitudes seguidas. Espera un minuto e intenta otra vez." }, 429);
       }
     }
 
+    const esFoto = pathname === "/leer-foto";
     const crudo = await request.text();
-    if (crudo.length > MAX_CUERPO) return responder({ error: "La solicitud es demasiado grande." }, 413);
+    if (crudo.length > (esFoto ? MAX_IMAGEN + 1000 : MAX_CUERPO)) {
+      return responder({ error: esFoto ? "La foto es demasiado grande." : "La solicitud es demasiado grande." }, 413);
+    }
     let cuerpo;
     try {
       cuerpo = JSON.parse(crudo);
     } catch {
       return responder({ error: "Solicitud inválida." }, 400);
     }
-    if (!texto(cuerpo?.pregunta, MAX_PREGUNTA).trim()) {
+
+    if (esFoto) {
+      if (!TIPOS_IMAGEN.includes(cuerpo?.tipo) || typeof cuerpo?.imagen !== "string" ||
+          !/^[A-Za-z0-9+/=]+$/.test(cuerpo.imagen.slice(0, 200))) {
+        return responder({ error: "Envía una imagen JPG, PNG o WEBP." }, 400);
+      }
+    } else if (!texto(cuerpo?.pregunta, MAX_PREGUNTA).trim()) {
       return responder({ error: "Escribe una pregunta." }, 400);
     }
 
     try {
-      const r = await preguntarAGemini(cuerpo, env);
-      return r.error ? responder({ error: r.error }, r.estado) : responder({ respuesta: r.respuesta });
+      const r = esFoto ? await leerFoto(cuerpo, env) : await preguntarAGemini(cuerpo, env);
+      if (r.error) return responder({ error: r.error }, r.estado);
+      return responder(esFoto ? r.lectura : { respuesta: r.respuesta });
     } catch (e) {
       console.log("Fallo al llamar a Gemini:", e?.message);
       return responder({ error: "No pude conectar con la IA. Intenta de nuevo." }, 502);

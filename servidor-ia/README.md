@@ -27,7 +27,7 @@ Para comprobar que funciona, abre la dirección en el navegador: debe decir `"co
 
 | Archivo | Qué hace |
 | --- | --- |
-| `src/index.js` | El servidor: valida la petición, limita por usuario y llama a Gemini |
+| `src/index.js` | El servidor: `/preguntar` (chat) y `/leer-foto` (lee la ecuación de una foto); limita por usuario y llama a Gemini |
 | `wrangler.toml` | Configuración: modelo (`gemini-3.5-flash-lite`) y límite de preguntas |
 | `prueba.mjs` | Pruebas sin internet (Gemini simulado): `node prueba.mjs` |
 | `desplegar.bat` | Publica el servidor y guarda la clave (la primera vez) |
