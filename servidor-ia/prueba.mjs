@@ -1,6 +1,6 @@
 // Pruebas del servidor sin internet: se simula la respuesta de Gemini.
 // Ejecutar con:  node prueba.mjs
-import servidor, { armarContenido, interpretarLectura } from "./src/index.js";
+import servidor, { armarContenido, interpretarLectura, describirEjercicio } from "./src/index.js";
 
 let ultimaLlamada = null;
 let respuestaGemini = { status: 200, cuerpo: { candidates: [{ content: { parts: [{ text: "Porque $h(y)$ no depende de $x$." }] } }] } };
@@ -98,6 +98,9 @@ revisar("foto demasiado grande -> 413", r.estado === 413);
 revisar("lectura: tolera ```json ...```", interpretarLectura('```json\n{"encontrada":true,"ecuacion":"y\' = x*y","condicion":null,"nota":""}\n```').ecuacion === "y' = x*y");
 revisar("lectura: JSON roto -> no encontrada", interpretarLectura("hola").encontrada === false);
 revisar("lectura: ecuación sin '=' se descarta", interpretarLectura('{"encontrada":true,"ecuacion":"y\' + y","condicion":null}').encontrada === false);
+revisar("lectura: segundo orden con dos condiciones", JSON.stringify(interpretarLectura('{"encontrada":true,"ecuacion":"y\'\' + 4y = 0","condicion":["0","1","2"],"nota":""}').condicion) === '["0","1","2"]');
+revisar("lectura: tercera condición vacía se quita", interpretarLectura('{"encontrada":true,"ecuacion":"y\'\' + 4y = 0","condicion":["0","1",""],"nota":""}').condicion.length === 2);
+revisar("chat: describe y'(x0)", describirEjercicio({ ecuacion: "y'' + 4y = 0", condicion: ["0", "1", "2"] }).includes("y'(0) = 2"));
 
 let fallos = 0;
 for (const [nombre, ok] of resultados) { console.log(`[${ok ? "OK " : "FALLO"}] ${nombre}`); fallos += !ok; }

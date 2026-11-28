@@ -42,7 +42,7 @@ const METODOS = [
 
 // Teclas que insertan texto donde está el cursor.
 const TECLAS = [
-  ["y'", "y'"], ["x", "x"], ["y", "y"], ["=", " = "], ["^", "^"], ["( )", "()"],
+  ["y''", "y''"], ["y'", "y'"], ["x", "x"], ["y", "y"], ["=", " = "], ["^", "^"], ["( )", "()"],
   ["+", " + "], ["−", " - "], ["×", "*"], ["÷", "/"], ["eˣ", "e^()"], ["√", "sqrt()"],
   ["sen", "sin()"], ["cos", "cos()"], ["tan", "tan()"], ["ln", "ln()"], ["dx", " dx"], ["dy", " dy"],
 ];
@@ -55,7 +55,17 @@ const EJEMPLOS = [
   { ecuacion: "y' = -x/y", x0: "0", y0: "3" },
   { ecuacion: "y' + y = x y^2" },
   { ecuacion: "y' = (x + y)/x", x0: "1", y0: "2" },
+  { ecuacion: "y'' + 4y = 0" },
+  { ecuacion: "y'' - 3y' + 2y = e^x", x0: "0", y0: "1", dy0: "0" },
 ];
+
+// ¿La ecuación es de segundo orden? (tiene y'' o d²y/dx²)
+const esSegundoOrden = (texto) => /''|d\^?2\s*y/.test(texto.replace(/\s+/g, "").replace(/’/g, "'"));
+
+// Texto de las condiciones iniciales: "y(0) = 1, y'(0) = 0"
+function textoCondicion([a, b, c]) {
+  return `y(${a}) = ${b}` + (c !== undefined && c !== "" ? `,  y'(${a}) = ${c}` : "");
+}
 
 function Formula({ latex, bloque = true }) {
   const html = katex.renderToString(latex, { displayMode: bloque, throwOnError: false });
@@ -71,6 +81,7 @@ export default function App() {
   const [conCondicion, setConCondicion] = useState(false);
   const [x0, setX0] = useState("");
   const [y0, setY0] = useState("");
+  const [dy0, setDy0] = useState("");
   const [vista, setVista] = useState({ latex: "" });
   const [resultado, setResultado] = useState(null);
   const [calculando, setCalculando] = useState(false);
@@ -107,11 +118,13 @@ export default function App() {
     const ec = datos.ecuacion ?? ecuacion;
     const usarCondicion = datos.x0 !== undefined ? true : conCondicion;
     const a = datos.x0 ?? x0, b = datos.y0 ?? y0;
+    const c = esSegundoOrden(ec) ? (datos.x0 !== undefined ? datos.dy0 ?? "" : dy0) : "";
     if (!ec.trim()) return;
     setCalculando(true);
     try {
-      const r = await motor.resolver(ec, usarCondicion ? a : null, usarCondicion ? b : null, metodoElegido);
-      setResultado({ ...r, condicion: usarCondicion && a && b ? [a, b] : null });
+      const r = await motor.resolver(ec, usarCondicion ? a : null, usarCondicion ? b : null, metodoElegido,
+                                     usarCondicion ? c : null);
+      setResultado({ ...r, condicion: usarCondicion && a && b ? (c ? [a, b, c] : [a, b]) : null });
     } catch (e) {
       setResultado({
         pasos: [], error: e.message === "tiempo"
@@ -126,7 +139,7 @@ export default function App() {
   function usarEjemplo(ej) {
     setEcuacion(ej.ecuacion);
     setConCondicion(ej.x0 !== undefined);
-    setX0(ej.x0 ?? ""); setY0(ej.y0 ?? "");
+    setX0(ej.x0 ?? ""); setY0(ej.y0 ?? ""); setDy0(ej.dy0 ?? "");
     setMetodo("");
     resolver("", ej);
   }
@@ -164,6 +177,7 @@ export default function App() {
           setConCondicion(!!condicion);
           setX0(condicion?.[0] ?? "");
           setY0(condicion?.[1] ?? "");
+          setDy0(condicion?.[2] ?? "");
         }} />
         <div className="vista">
           {vista.latex ? <Formula latex={vista.latex} /> :
@@ -187,12 +201,21 @@ export default function App() {
 
         <label className="casilla">
           <input type="checkbox" checked={conCondicion} onChange={(e) => setConCondicion(e.target.checked)} />
-          Condición inicial
+          {esSegundoOrden(ecuacion) ? "Condiciones iniciales" : "Condición inicial"}
         </label>
         {conCondicion && (
           <div className="condicion">
-            y( <input value={x0} onChange={(e) => setX0(e.target.value)} placeholder="0" inputMode="decimal" /> )
-            = <input value={y0} onChange={(e) => setY0(e.target.value)} placeholder="1" inputMode="decimal" />
+            <span>
+              y( <input value={x0} onChange={(e) => setX0(e.target.value)} placeholder="0" inputMode="decimal" /> )
+              = <input value={y0} onChange={(e) => setY0(e.target.value)} placeholder="1" inputMode="decimal" />
+            </span>
+            {esSegundoOrden(ecuacion) && (
+              <span>
+                y'( <input value={x0} onChange={(e) => setX0(e.target.value)} placeholder="0" inputMode="decimal"
+                  aria-label="x0 de la derivada" /> )
+                = <input value={dy0} onChange={(e) => setDy0(e.target.value)} placeholder="0" inputMode="decimal" />
+              </span>
+            )}
           </div>
         )}
 
@@ -207,7 +230,7 @@ export default function App() {
           <span className="etiqueta">Prueba con un ejemplo</span>
           {EJEMPLOS.map((ej) => (
             <button key={ej.ecuacion} disabled={!motor.listo} onClick={() => usarEjemplo(ej)}>
-              {ej.ecuacion}{ej.x0 !== undefined ? `,  y(${ej.x0}) = ${ej.y0}` : ""}
+              {ej.ecuacion}{ej.x0 !== undefined ? `,  ${textoCondicion([ej.x0, ej.y0, ej.dy0])}` : ""}
             </button>
           ))}
         </section>
@@ -246,7 +269,7 @@ export default function App() {
           )}
           {resultado.solucion_particular && (
             <div className="tarjeta solucion">
-              <h3>Solución con y({resultado.condicion?.[0]}) = {resultado.condicion?.[1]}</h3>
+              <h3>Solución con {resultado.condicion ? textoCondicion(resultado.condicion) : ""}</h3>
               <Formula latex={resultado.solucion_particular} />
             </div>
           )}

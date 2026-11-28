@@ -8,7 +8,7 @@
 
     <!-- Lo que muestra Google en los resultados -->
     <title>Calculadora de ecuaciones diferenciales paso a paso gratis | EDO Paso a Paso</title>
-    <meta name="description" content="Resuelve ecuaciones diferenciales de primer orden paso a paso y gratis: variables separables, lineales con factor integrante, exactas, Bernoulli y homogéneas. Cada paso explicado en español y la solución verificada." />
+    <meta name="description" content="Resuelve ecuaciones diferenciales paso a paso y gratis: separables, lineales, exactas, Bernoulli, homogéneas y de segundo orden con coeficientes constantes. Cada paso explicado en español y la solución verificada." />
     <link rel="canonical" href="https://edo-paso-a-paso.pages.dev/" />
     <meta name="google-site-verification" content="YnO0uDT5oCcjynuHRGnCru09H-8cxbc6WshFbQAXBKA" />
 
@@ -17,7 +17,7 @@
     <meta property="og:locale" content="es_ES" />
     <meta property="og:site_name" content="EDO Paso a Paso" />
     <meta property="og:title" content="EDO Paso a Paso: ecuaciones diferenciales explicadas paso a paso" />
-    <meta property="og:description" content="Escribe tu ecuación y mira cada paso explicado: separables, lineales, exactas, Bernoulli y homogéneas. Gratis y en español." />
+    <meta property="og:description" content="Escribe tu ecuación y mira cada paso explicado: separables, lineales, exactas, Bernoulli, homogéneas y de segundo orden. Gratis y en español." />
     <meta property="og:url" content="https://edo-paso-a-paso.pages.dev/" />
     <meta property="og:image" content="https://edo-paso-a-paso.pages.dev/vista-previa.png" />
     <meta property="og:image:width" content="1200" />
@@ -31,7 +31,7 @@
         "@type": "WebApplication",
         "name": "EDO Paso a Paso",
         "url": "https://edo-paso-a-paso.pages.dev/",
-        "description": "Calculadora de ecuaciones diferenciales de primer orden que muestra y explica cada paso de la solución.",
+        "description": "Calculadora de ecuaciones diferenciales de primer y segundo orden que muestra y explica cada paso de la solución.",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Web, Android",
         "inLanguage": "es",
@@ -47,8 +47,8 @@
     <section class="info" aria-label="Información sobre la calculadora">
       <h2>Calculadora de ecuaciones diferenciales paso a paso</h2>
       <p>
-        EDO Paso a Paso resuelve ecuaciones diferenciales ordinarias de primer orden y
-        explica cada paso en español: qué se hace y, sobre todo, <strong>por qué</strong>.
+        EDO Paso a Paso resuelve ecuaciones diferenciales ordinarias de primer orden y de segundo orden
+        con coeficientes constantes, y explica cada paso en español: qué se hace y, sobre todo, <strong>por qué</strong>.
         Cada solución se comprueba automáticamente sustituyéndola en la ecuación original.
       </p>
 
@@ -59,13 +59,16 @@
         <li><strong>Exactas:</strong> M dx + N dy = 0, incluido el factor integrante μ(x) o μ(y).</li>
         <li><strong>Bernoulli:</strong> y' + P(x)·y = Q(x)·yⁿ, con el cambio v = y^(1−n).</li>
         <li><strong>Homogéneas:</strong> y' = f(y/x), con el cambio y = v·x.</li>
+        <li><strong>Segundo orden con coeficientes constantes:</strong> a·y'' + b·y' + c·y = g(x), con la
+          ecuación característica, coeficientes indeterminados o variación de parámetros, y dos
+          condiciones iniciales y(x₀), y'(x₀).</li>
       </ul>
 
       <h3>Cómo usarla</h3>
       <ol>
         <li>Escribe la ecuación, por ejemplo <code>y' + 2x y = x</code> o <code>(2xy + 3) dx + (x^2 - 1) dy = 0</code>, o súbela desde una foto de tu cuaderno.</li>
         <li>Elige un método o deja que la app lo detecte.</li>
-        <li>Si tienes un problema de valor inicial, marca «Condición inicial» y escribe y(x₀) = y₀.</li>
+        <li>Si tienes un problema de valor inicial, marca «Condición inicial» y escribe y(x₀) = y₀ (y también y'(x₀) si es de segundo orden).</li>
         <li>Pulsa «Resolver paso a paso». Si te queda una duda, pregúntale a la IA sobre ese ejercicio.</li>
       </ol>
 

@@ -4,7 +4,7 @@ import puente from "./puente.py?raw";
 
 const BASE = new URL("../", self.location.href);   // raíz de la app
 const MOTOR = ["comun.py", "separables.py", "lineales.py", "exactas.py", "bernoulli.py",
-               "homogeneas.py", "resolver.py"];
+               "homogeneas.py", "segundo_orden.py", "resolver.py"];
 const RUEDAS = ["mpmath-1.4.1-py3-none-any.whl", "sympy-1.14.0-py3-none-any.whl"];
 
 let py = null;
@@ -53,7 +53,8 @@ self.onmessage = async ({ data }) => {
       await iniciar();
     } else if (data.tipo === "resolver") {
       // undefined (no null) para que Python reciba None: Pyodide convierte null en jsnull.
-      const r = llamar("resolver", data.ecuacion, data.x0 || undefined, data.y0 || undefined, data.metodo || undefined);
+      const r = llamar("resolver", data.ecuacion, data.x0 || undefined, data.y0 || undefined,
+                       data.metodo || undefined, data.dy0 || undefined);
       self.postMessage({ tipo: "resultado", id: data.id, datos: r });
     } else if (data.tipo === "vista") {
       const r = llamar("vista_previa", data.texto);

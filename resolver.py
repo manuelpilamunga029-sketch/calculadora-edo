@@ -17,6 +17,7 @@ import lineales
 import exactas
 import bernoulli
 import homogeneas
+import segundo_orden
 from comun import Resultado, ErrorDeEntrada, leer_ecuacion
 
 # Orden en que se prueban: primero el método más sencillo de aplicar a mano.
@@ -29,6 +30,7 @@ NOMBRES_BONITOS = {
     "exactas": "Exacta",
     "bernoulli": "Bernoulli",
     "homogeneas": "Homogénea",
+    "segundo_orden": "Segundo orden (coeficientes constantes)",
 }
 
 
@@ -40,6 +42,11 @@ def metodos_aplicables(texto: str) -> list[str]:
 
 def resolver(texto: str, condicion: tuple | None = None,
              metodo: str | None = None) -> Resultado:
+    # Las de segundo orden (con y'') tienen su propio módulo.
+    if segundo_orden.es_segundo_orden(texto):
+        return segundo_orden.resolver(texto, condicion)
+    if condicion is not None and len(condicion) > 2:
+        condicion = tuple(condicion[:2])
     try:
         aplicables = metodos_aplicables(texto)
     except ErrorDeEntrada as exc:
@@ -56,7 +63,7 @@ def resolver(texto: str, condicion: tuple | None = None,
         return Resultado(
             ecuacion=texto, metodo="",
             error=("Todavía no tengo un método para esta ecuación. Por ahora resuelvo "
-                   "ecuaciones separables, lineales, exactas, de Bernoulli y homogéneas de primer orden."),
+                   "ecuaciones separables, lineales, exactas, de Bernoulli y homogéneas de primer orden, y lineales de segundo orden con coeficientes constantes."),
         )
 
     # La interfaz puede ofrecer: «También puedes resolverla por…»

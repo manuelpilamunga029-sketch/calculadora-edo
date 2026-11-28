@@ -14,6 +14,7 @@ Acepta la ecuación como `y' = ...`, `dy/dx = ...` o en la forma `M dx + N dy = 
 | `exactas.py` | Ecuaciones exactas, con factor integrante μ(x) o μ(y) si hace falta |
 | `bernoulli.py` | Ecuaciones de Bernoulli: cambio v = y^(1−n) y luego lineal |
 | `homogeneas.py` | Ecuaciones homogéneas: cambio y = v·x y luego separable |
+| `segundo_orden.py` | Lineales de segundo orden con coeficientes constantes: ecuación característica, coeficientes indeterminados, variación de parámetros y dos condiciones iniciales |
 | `resolver.py` | Despachador: elige el método adecuado |
 | `test_*.py` | Pruebas de cada método |
 | `generar_vista.py` | Genera `vista_previa.html` |
@@ -35,7 +36,10 @@ Acepta la ecuación como `y' = ...`, `dy/dx = ...` o en la forma `M dx + N dy = 
    python test_lineales.py
    python test_exactas.py
    python test_bernoulli_homogeneas.py
+   python -m pytest test_segundo_orden.py
    ```
+
+   (La última necesita `pip install pytest`.)
 
 4. Prueba el despachador:
 

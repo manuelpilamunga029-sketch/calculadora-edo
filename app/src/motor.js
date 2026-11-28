@@ -50,7 +50,7 @@ export function useMotor() {
 
   return {
     ...estado,
-    resolver: (ecuacion, x0, y0, metodo) => enviar({ tipo: "resolver", ecuacion, x0, y0, metodo }, true),
+    resolver: (ecuacion, x0, y0, metodo, dy0) => enviar({ tipo: "resolver", ecuacion, x0, y0, metodo, dy0 }, true),
     vista: (texto) => enviar({ tipo: "vista", texto }, false),
   };
 }

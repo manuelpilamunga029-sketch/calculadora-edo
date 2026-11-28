@@ -9,7 +9,7 @@ mkdirSync("public/pyodide", { recursive: true });
 for (const f of PYODIDE) cpSync(`node_modules/pyodide/${f}`, `public/pyodide/${f}`);
 
 const MOTOR = ["comun.py", "separables.py", "lineales.py", "exactas.py", "bernoulli.py",
-               "homogeneas.py", "resolver.py"];
+               "homogeneas.py", "segundo_orden.py", "resolver.py"];
 mkdirSync("public/py", { recursive: true });
 for (const f of MOTOR) {
   if (!existsSync(`../${f}`)) throw new Error(`Falta ../${f}: la carpeta app debe estar dentro de calculadora-edo`);

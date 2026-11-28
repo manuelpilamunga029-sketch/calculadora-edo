@@ -49,8 +49,9 @@ function texto(valor, max) {
 export function describirEjercicio(ej) {
   const lineas = [`Ecuación: ${texto(ej.ecuacion, 300)}`];
   if (ej.metodo) lineas.push(`Método usado: ${texto(ej.metodo, 60)}`);
-  if (Array.isArray(ej.condicion) && ej.condicion.length === 2) {
-    lineas.push(`Condición inicial: y(${texto(String(ej.condicion[0]), 20)}) = ${texto(String(ej.condicion[1]), 20)}`);
+  if (Array.isArray(ej.condicion) && (ej.condicion.length === 2 || ej.condicion.length === 3)) {
+    const [a, b, c] = ej.condicion.map((v) => texto(String(v), 20));
+    lineas.push(`Condición inicial: y(${a}) = ${b}` + (c ? `, y'(${a}) = ${c}` : ""));
   }
   const pasos = Array.isArray(ej.pasos) ? ej.pasos.slice(0, 20) : [];
   pasos.forEach((p, i) => {
@@ -121,19 +122,21 @@ const TIPOS_IMAGEN = ["image/jpeg", "image/png", "image/webp"];
 
 export const INSTRUCCIONES_FOTO = `Eres el lector de fotos de la app "EDO Paso a Paso".
 Mira la imagen (puede ser letra a mano, un libro, una pizarra o una captura) y busca una
-ecuación diferencial ordinaria de primer orden.
+ecuación diferencial ordinaria de primer o de segundo orden.
 
 Transcríbela al formato de texto que entiende la app:
-- Derivada: y' (o dy/dx). Forma con diferenciales: M dx + N dy = 0, tal como esté escrita.
+- Derivada: y' (o dy/dx); segunda derivada: y''. Forma con diferenciales: M dx + N dy = 0,
+  tal como esté escrita.
 - Potencias con ^ : x^2, y^(1/2). Multiplicación con * o con espacio: 2*x*y o 2x y.
 - Funciones: sin, cos, tan, ln, exp(...) o e^(...), sqrt(...).
 - Usa solo las variables x e y. Si la imagen usa otra variable independiente (por ejemplo t),
   cámbiala por x y dilo en "nota".
 - Si hay una condición inicial y(a) = b, ponla en "condicion" como ["a", "b"].
+  Si además hay y'(a) = c (ecuaciones de segundo orden), ponla como ["a", "b", "c"].
 - Si hay varias ecuaciones, toma la primera y dilo en "nota".
 
 Responde SOLO con este JSON, sin texto adicional:
-{"encontrada": true o false, "ecuacion": "texto de la ecuación", "condicion": null o ["a", "b"], "nota": "comentario breve o cadena vacía"}`;
+{"encontrada": true o false, "ecuacion": "texto de la ecuación", "condicion": null, ["a", "b"] o ["a", "b", "c"], "nota": "comentario breve o cadena vacía"}`;
 
 // Revisa y limpia lo que devolvió el modelo (nunca se confía en su formato).
 export function interpretarLectura(textoModelo) {
@@ -149,9 +152,10 @@ export function interpretarLectura(textoModelo) {
     return { encontrada: false, nota: texto(datos?.nota, 300) || "No encontré una ecuación diferencial en la foto." };
   }
   let condicion = null;
-  if (Array.isArray(datos.condicion) && datos.condicion.length === 2) {
-    condicion = datos.condicion.map((v) => texto(String(v), 20).trim());
+  if (Array.isArray(datos.condicion) && (datos.condicion.length === 2 || datos.condicion.length === 3)) {
+    condicion = datos.condicion.map((v) => texto(String(v ?? ""), 20).trim());
     if (!condicion[0] || !condicion[1]) condicion = null;
+    else if (condicion.length === 3 && !condicion[2]) condicion = condicion.slice(0, 2);
   }
   return { encontrada: true, ecuacion, condicion, nota: texto(datos?.nota, 300) };
 }
