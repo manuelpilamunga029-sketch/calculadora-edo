@@ -4,18 +4,30 @@ import "katex/dist/katex.min.css";
 import { useMotor } from "./motor.js";
 import ChatIA from "./ChatIA.jsx";
 import FotoEcuacion from "./FotoEcuacion.jsx";
-import { URL_DONACION } from "./config.js";
+import { URL_DONACION, URL_PATREON } from "./config.js";
 
 // En la app de Android (Capacitor) no se muestra el botón de apoyo.
 const ES_APP_NATIVA = typeof window !== "undefined" && !!window.Capacitor?.isNativePlatform?.();
-const MOSTRAR_APOYO = !!URL_DONACION && !ES_APP_NATIVA;
+const MOSTRAR_APOYO = !!(URL_DONACION || URL_PATREON) && !ES_APP_NATIVA;
 
 function Apoyo() {
   if (!MOSTRAR_APOYO) return null;
   return (
-    <a className="apoyo" href={URL_DONACION} target="_blank" rel="noopener noreferrer">
-      ☕ ¿Te ayudó? <strong>Apoya el proyecto</strong>
-    </a>
+    <div className="apoyo-caja">
+      <span className="apoyo-texto">¿Te ayudó? Apoya el proyecto:</span>
+      <div className="apoyo-botones">
+        {URL_PATREON && (
+          <a className="apoyo apoyo-patreon" href={URL_PATREON} target="_blank" rel="noopener noreferrer">
+            ❤️ <strong>Patreon</strong> · desde $1.50/mes
+          </a>
+        )}
+        {URL_DONACION && (
+          <a className="apoyo" href={URL_DONACION} target="_blank" rel="noopener noreferrer">
+            ☕ <strong>PayPal</strong> · una vez
+          </a>
+        )}
+      </div>
+    </div>
   );
 }
 

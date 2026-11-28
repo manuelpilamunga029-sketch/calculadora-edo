@@ -74,6 +74,12 @@ header p { margin: 4px 0 0; opacity: .85; font-size: .9rem; }
 .apoyo { display: block; width: fit-content; margin: 14px auto 0; padding: 8px 16px; border-radius: 20px;
          background: #fff6e5; color: #7a4a12; text-decoration: none; font-size: .92rem; border: 1px solid #f0d9ae; }
 .apoyo:hover { background: #ffefcf; }
+.apoyo-caja { margin: 14px auto 0; text-align: center; }
+.apoyo-texto { display: block; font-size: .88rem; color: #666; margin-bottom: 6px; }
+.apoyo-botones { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.apoyo-botones .apoyo { margin: 0; }
+.apoyo-patreon { background: #fff0f0; color: #a3243a; border-color: #f3c4cc; }
+.apoyo-patreon:hover { background: #ffe3e7; }
 
 /* Leer la ecuación desde una foto */
 .foto { margin-top: 8px; }
