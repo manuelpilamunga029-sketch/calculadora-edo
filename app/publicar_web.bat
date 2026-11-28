@@ -9,7 +9,7 @@ echo ======================================================
 echo.
 
 if not exist "..\servidor-ia\node_modules" (
-    echo Primero ejecuta ..\servidor-ia\desplegar.bat (instala la herramienta de Cloudflare).
+    echo Primero ejecuta ..\servidor-ia\desplegar.bat: instala la herramienta de Cloudflare.
     pause
     exit /b 1
 )
