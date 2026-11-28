@@ -3,6 +3,20 @@ import katex from "katex";
 import "katex/dist/katex.min.css";
 import { useMotor } from "./motor.js";
 import ChatIA from "./ChatIA.jsx";
+import { URL_DONACION } from "./config.js";
+
+// En la app de Android (Capacitor) no se muestra el botón de apoyo.
+const ES_APP_NATIVA = typeof window !== "undefined" && !!window.Capacitor?.isNativePlatform?.();
+const MOSTRAR_APOYO = !!URL_DONACION && !ES_APP_NATIVA;
+
+function Apoyo() {
+  if (!MOSTRAR_APOYO) return null;
+  return (
+    <a className="apoyo" href={URL_DONACION} target="_blank" rel="noopener noreferrer">
+      ☕ ¿Te ayudó? <strong>Apoya el proyecto</strong>
+    </a>
+  );
+}
 
 const METODOS = [
   ["", "Automático"],
@@ -223,6 +237,7 @@ export default function App() {
             </div>
           )}
           <ChatIA resultado={resultado} />
+          <Apoyo />
           <button className="nueva" onClick={() => { setResultado(null); setEcuacion(""); entrada.current?.focus(); }}>
             Nueva ecuación
           </button>

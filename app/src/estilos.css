@@ -69,3 +69,8 @@ header p { margin: 4px 0 0; opacity: .85; font-size: .9rem; }
 .info li { margin: 4px 0; }
 .info code { background: #e9edf6; padding: 1px 6px; border-radius: 5px; font-size: .88em; }
 .info p { margin: 6px 0; }
+
+/* Botón discreto de apoyo voluntario (solo en la web) */
+.apoyo { display: block; width: fit-content; margin: 14px auto 0; padding: 8px 16px; border-radius: 20px;
+         background: #fff6e5; color: #7a4a12; text-decoration: none; font-size: .92rem; border: 1px solid #f0d9ae; }
+.apoyo:hover { background: #ffefcf; }
