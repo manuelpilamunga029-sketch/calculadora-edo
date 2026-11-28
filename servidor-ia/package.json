@@ -1,0 +1,12 @@
+{
+  "name": "edo-paso-a-paso-ia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "desplegar": "wrangler deploy",
+    "probar": "node prueba.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.0"
+  }
+}

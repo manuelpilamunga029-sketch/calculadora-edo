@@ -1,0 +1,20 @@
+# Configuración del servidor intermedio en Cloudflare Workers.
+name = "edo-paso-a-paso-ia"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Modelo de Gemini. "gemini-flash-latest" apunta siempre al Flash más nuevo.
+MODELO = "gemini-flash-latest"
+
+# Límite: como máximo 6 preguntas por minuto desde la misma dirección IP.
+[[ratelimits]]
+name = "LIMITADOR"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 6
+  period = 60
+
+# La clave de Gemini NO va aquí. Se guarda como secreto con:
+#   npx wrangler secret put GEMINI_API_KEY

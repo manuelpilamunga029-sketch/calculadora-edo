@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import { useMotor } from "./motor.js";
+import ChatIA from "./ChatIA.jsx";
 
 const METODOS = [
   ["", "Automático"],
@@ -221,6 +222,7 @@ export default function App() {
               ))}
             </div>
           )}
+          <ChatIA resultado={resultado} />
           <button className="nueva" onClick={() => { setResultado(null); setEcuacion(""); entrada.current?.focus(); }}>
             Nueva ecuación
           </button>

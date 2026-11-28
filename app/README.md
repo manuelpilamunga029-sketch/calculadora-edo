@@ -10,6 +10,8 @@ Interfaz en React que ejecuta el motor de Python (`../*.py`) dentro del teléfon
 | `src/App.jsx` | La pantalla: entrada, teclado matemático, método, condición inicial y pasos |
 | `src/estilos.css` | Estilos (pensados primero para el teléfono) |
 | `src/motor.worker.js` | Web Worker: carga Pyodide, SymPy y el motor en segundo plano para que la app no se congele |
+| `src/ChatIA.jsx` | Chat "Pregúntale a la IA" debajo de los pasos |
+| `src/config.js` | Dirección del servidor de IA (vacía = chat oculto) |
 | `src/motor.js` | Comunicación con el worker, con límite de 25 s y reinicio si Python se cuelga |
 | `src/puente.py` | Funciones de Python que llama la app: `resolver()` y `vista_previa()` |
 | `scripts/preparar.mjs` | Antes de cada `dev`/`build` copia Pyodide y los `.py` de la carpeta de arriba a `public/` |

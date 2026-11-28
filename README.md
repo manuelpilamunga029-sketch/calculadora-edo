@@ -53,6 +53,11 @@ Acepta la ecuación como `y' = ...`, `dy/dx = ...` o en la forma `M dx + N dy = 
 
 La carpeta `app/` contiene la interfaz para el teléfono. Sus instrucciones están en `app/README.md`.
 
+## Chat con IA
+
+La carpeta `servidor-ia/` contiene el servidor intermedio para el chat **"Pregúntale a la IA"** (Gemini).
+Sus instrucciones están en `servidor-ia/README.md`.
+
 ## Agregar un método nuevo
 
 1. Crea `nombre_metodo.py` con `NOMBRE`, `aplica(f)` y `resolver(texto, condicion)`.
