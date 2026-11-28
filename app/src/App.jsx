@@ -116,9 +116,11 @@ export default function App() {
 
   async function resolver(metodoElegido = metodo, datos = {}) {
     const ec = datos.ecuacion ?? ecuacion;
-    const usarCondicion = datos.x0 !== undefined ? true : conCondicion;
+    // Un ejemplo trae sus propias condiciones (o ninguna); no se usan las que quedaron escritas.
+    const desdeEjemplo = datos.ecuacion !== undefined;
+    const usarCondicion = desdeEjemplo ? datos.x0 !== undefined : conCondicion;
     const a = datos.x0 ?? x0, b = datos.y0 ?? y0;
-    const c = esSegundoOrden(ec) ? (datos.x0 !== undefined ? datos.dy0 ?? "" : dy0) : "";
+    const c = esSegundoOrden(ec) ? (desdeEjemplo ? datos.dy0 ?? "" : dy0) : "";
     if (!ec.trim()) return;
     setCalculando(true);
     try {
