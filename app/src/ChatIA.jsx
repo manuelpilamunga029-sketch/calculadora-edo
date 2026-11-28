@@ -15,14 +15,20 @@ const SUGERENCIAS = [
 // listas con guiones y saltos de línea. Las fórmulas $...$ las dibuja KaTeX después.
 function aHtml(texto) {
   const escapado = texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const esItem = (l) => /^\s*[-*•]\s+/.test(l);
   return escapado
     .split(/\n{2,}/)
     .map((bloque) => {
-      const lineas = bloque.split("\n");
-      if (lineas.every((l) => /^\s*[-*•]\s+/.test(l))) {
-        return "<ul>" + lineas.map((l) => `<li>${l.replace(/^\s*[-*•]\s+/, "")}</li>`).join("") + "</ul>";
+      // Un bloque puede mezclar una frase y una lista: se agrupan las líneas seguidas de lista.
+      let html = "", lista = [], parrafo = [];
+      const cerrarParrafo = () => { if (parrafo.length) html += `<p>${parrafo.join("<br>")}</p>`; parrafo = []; };
+      const cerrarLista = () => { if (lista.length) html += "<ul>" + lista.map((l) => `<li>${l}</li>`).join("") + "</ul>"; lista = []; };
+      for (const linea of bloque.split("\n")) {
+        if (esItem(linea)) { cerrarParrafo(); lista.push(linea.replace(/^\s*[-*•]\s+/, "")); }
+        else { cerrarLista(); parrafo.push(linea); }
       }
-      return `<p>${lineas.join("<br>")}</p>`;
+      cerrarParrafo(); cerrarLista();
+      return html;
     })
     .join("")
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
@@ -83,7 +89,7 @@ export default function ChatIA({ resultado }) {
           historial,
           pregunta: q,
         }),
-        signal: AbortSignal.timeout(45000),
+        signal: AbortSignal.timeout(60000),
       });
       const datos = await r.json().catch(() => ({}));
       if (!r.ok || !datos.respuesta) throw new Error(datos.error || "No pude obtener respuesta de la IA.");

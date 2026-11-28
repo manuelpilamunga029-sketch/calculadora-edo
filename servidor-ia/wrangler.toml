@@ -4,8 +4,10 @@ main = "src/index.js"
 compatibility_date = "2026-11-01"
 
 [vars]
-# Modelo de Gemini. "gemini-flash-latest" apunta siempre al Flash más nuevo.
-MODELO = "gemini-flash-latest"
+# Modelo de Gemini. Flash-Lite responde rápido porque razona lo mínimo por defecto,
+# y basta para explicar pasos que ya vienen resueltos por el motor.
+# (gemini-flash-latest razona más y tardaba ~50 s por respuesta.)
+MODELO = "gemini-3.5-flash-lite"
 
 # Límite: como máximo 6 preguntas por minuto desde la misma dirección IP.
 [[ratelimits]]

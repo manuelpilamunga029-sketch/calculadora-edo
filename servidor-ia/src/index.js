@@ -79,7 +79,7 @@ export function armarContenido(cuerpo) {
 }
 
 async function preguntarAGemini(cuerpo, env) {
-  const modelo = env.MODELO || "gemini-flash-latest";
+  const modelo = env.MODELO || "gemini-3.5-flash-lite";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`;
   const r = await fetch(url, {
     method: "POST",
